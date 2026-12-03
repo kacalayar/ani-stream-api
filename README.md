@@ -112,7 +112,7 @@ Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) befo
 
 ## Security
 
-If you discover a security vulnerability, please see [SECURITY.md](./SECURITY.md) or email **kacalayar@gmail.com**.
+If you discover a security vulnerability, please see [SECURITY.md](./SECURITY.md) or email **kacalayar64@gmail.com**.
 
 ## License
 

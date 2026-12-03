@@ -6,7 +6,7 @@ If you discover a security issue in **Ani Stream API** (for example: credential 
 
 Instead, report it privately by emailing:
 
-- **kacalayar@gmail.com**
+- **kacalayar64@gmail.com**
 
 Please include:
 - A clear description of the vulnerability and its potential impact
