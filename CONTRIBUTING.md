@@ -51,4 +51,4 @@ Thank you for your interest in contributing to **Ani Stream API**!
 
 ## Contact
 
-Maintainer: **kacalayar** — `kacalayar@gmail.com`
+Maintainer: **kacalayar** — `kacalayar64@gmail.com`
