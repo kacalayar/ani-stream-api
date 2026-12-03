@@ -16,6 +16,8 @@ import { PROVIDERS, listProviderNames } from "./providers/registry.js";
 const SIGNED_STREAM_WATCH_TTL = 60_000;
 const API_VERSION = "3.0.0";
 
+const GITHUB_REPO = "https://github.com/kacalayar/ani-stream-api";
+
 const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype html>
 <html lang="en">
 <head>
@@ -23,57 +25,146 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ani Stream API v${API_VERSION}</title>
   <style>
-    :root { color-scheme: dark; --bg: #0b0d12; --card: #131722; --border: #23293a; --text: #e6ebf5; --muted: #9aa4b8; --accent: #7c5cff; }
+    :root {
+      color-scheme: dark;
+      --bg: #090b10;
+      --surface: rgba(17, 21, 31, 0.78);
+      --surface-solid: #11151f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --text: #eef2f8;
+      --muted: #94a0b8;
+      --accent: #7c5cff;
+      --accent-soft: rgba(124, 92, 255, 0.14);
+      --green: #34d399;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-    .wrap { max-width: 880px; margin: 0 auto; padding: 48px 20px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(124,92,255,.15); color: #b5a4ff; font-size: 12px; font-weight: 600; border: 1px solid rgba(124,92,255,.3); }
-    h1 { font-size: 2.2rem; margin: 14px 0 8px; letter-spacing: -0.02em; }
-    p.lead { color: var(--muted); margin: 0 0 28px; font-size: 1.05rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
-    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; border: 1px solid var(--border); color: var(--text); background: var(--card); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(800px 420px at 50% -10%, rgba(124, 92, 255, 0.16), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 64px 20px 48px; }
+    .top-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 500; text-decoration: none;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      transition: border-color .15s, color .15s;
+    }
+    a.badge:hover { border-color: var(--border-hover); color: var(--text); }
+    .badge.version { background: var(--accent-soft); border-color: rgba(124, 92, 255, 0.28); color: #c4b5fd; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(52, 211, 153, 0.6); }
+    h1 { font-size: clamp(2rem, 4vw, 2.5rem); margin: 0 0 10px; letter-spacing: -0.03em; font-weight: 700; }
+    p.lead { color: var(--muted); margin: 0 0 28px; font-size: 1rem; max-width: 60ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 16px; border-radius: 10px;
+      text-decoration: none; font-weight: 500; font-size: 13.5px;
+      border: 1px solid var(--border); color: var(--text); background: var(--surface);
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .btn:hover { border-color: var(--border-hover); background: #161b28; transform: translateY(-1px); }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 28px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .card h3 { margin: 0 0 8px; font-size: 15px; }
-    .card p, .card code { color: var(--muted); font-size: 13px; }
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #1a2030; border: 1px solid var(--border); color: #cbd5e1; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #1a2030; padding: 2px 6px; border-radius: 6px; color: #cbd5e1; }
+    .btn.primary:hover { background: #6e4cf5; border-color: #6e4cf5; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card h2 { margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .count { font-size: 12px; color: var(--muted); }
     .endpoints { display: grid; gap: 8px; }
-    .ep { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; background: #0f131d; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
+    .ep {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; background: rgba(9, 11, 16, 0.65);
+      border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+    }
+    .ep span { color: var(--muted); font-size: 12.5px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: #dbeafe; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 12px; padding: 3px 9px; border-radius: 7px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    footer {
+      margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      font-size: 12.5px; color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <span class="badge">v${API_VERSION} · TypeScript + Hono</span>
-    <h1>Ani Stream API</h1>
-    <p class="lead">Multi-runtime anime metadata, episode aggregation, and stream extraction API with built-in proxy rotation and OpenAPI docs.</p>
-    <div class="actions">
-      <a class="btn primary" href="/docs">Open Interactive API Docs</a>
-      <a class="btn" href="/doc">OpenAPI JSON</a>
-      <a class="btn" href="/health">Health & Proxy Status</a>
-      <a class="btn" href="/providers">Providers JSON</a>
+    <div class="top-badges">
+      <span class="badge version">v${API_VERSION} · TypeScript + Hono</span>
+      <a class="badge" href="/health"><span class="dot"></span>Operational</a>
+      <a class="badge" href="${GITHUB_REPO}" target="_blank" rel="noreferrer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        kacalayar/ani-stream-api
+      </a>
+      <a class="badge" href="${GITHUB_REPO}/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
     </div>
+
+    <h1>Ani Stream API</h1>
+    <p class="lead">Fast, type-safe anime metadata, episode aggregation, and stream extraction API with built-in proxy rotation and OpenAPI documentation.</p>
+
+    <div class="actions">
+      <a class="btn primary" href="/docs">Interactive Docs</a>
+      <a class="btn" href="/doc">OpenAPI JSON</a>
+      <a class="btn" href="/providers">Providers</a>
+      <a class="btn" href="${GITHUB_REPO}" target="_blank" rel="noreferrer">GitHub Repo</a>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Endpoints</h2>
+        <span class="count">REST · JSON</span>
+      </div>
+      <div class="endpoints">
+        <div class="ep"><code>GET /map/:anilistId</code><span>Cross-provider ID mapping</span></div>
+        <div class="ep"><code>GET /episodes/:anilistId</code><span>All provider episodes</span></div>
+        <div class="ep"><code>GET /episodes/:provider/:anilistId</code><span>Filtered provider episodes</span></div>
+        <div class="ep"><code>GET /watch/:provider/:anilistId/:audio/:provider-:ep</code><span>Streams &amp; subtitles</span></div>
+      </div>
+    </div>
+
     <div class="grid">
       <div class="card">
-        <h3>Providers (${providers.length})</h3>
+        <div class="card-head">
+          <h2>Providers</h2>
+          <span class="count">${providers.length} active</span>
+        </div>
         <div class="tags">${providers.map((p) => `<span class="tag">${p}</span>`).join("")}</div>
       </div>
       <div class="card">
-        <h3>Extractors (${extractors.length})</h3>
+        <div class="card-head">
+          <h2>Extractors</h2>
+          <span class="count">${extractors.length} active</span>
+        </div>
         <div class="tags">${extractors.map((e) => `<span class="tag">${e}</span>`).join("")}</div>
       </div>
     </div>
-    <div class="card">
-      <h3>Quick Endpoints</h3>
-      <div class="endpoints">
-        <div class="ep"><code>GET /map/:anilistId</code><span>Cross-site ID mappings</span></div>
-        <div class="ep"><code>GET /episodes/:anilistId</code><span>All provider episodes</span></div>
-        <div class="ep"><code>GET /episodes/:provider/:anilistId</code><span>Filtered provider episodes</span></div>
-        <div class="ep"><code>GET /watch/:provider/:anilistId/:audio/:provider-:ep</code><span>Resolve playable streams</span></div>
-      </div>
-    </div>
+
+    <footer>
+      <span>Built by <a href="https://github.com/kacalayar" target="_blank" rel="noreferrer">kacalayar</a></span>
+      <span><a href="/docs">Docs</a> · <a href="/health">Health</a> · <a href="${GITHUB_REPO}" target="_blank" rel="noreferrer">GitHub</a></span>
+    </footer>
   </main>
 </body>
 </html>`;
