@@ -2,7 +2,7 @@
 
 Type-safe, multi-runtime Anime Streaming & Metadata API built with **Hono**, **@hono/zod-openapi**, **TypeScript**, and **Node.js 20+**.
 
-- **Author:** [kacalayar](https://github.com/kacalayar) (`kacalayar@gmail.com`)
+- **Author:** [kacalayar](https://github.com/kacalayar) (`kacalayar64@gmail.com`)
 - **Version:** `3.0.0`
 - **Interactive Docs:** `/docs` (Scalar UI) & `/doc` (OpenAPI 3.1 JSON)
 
