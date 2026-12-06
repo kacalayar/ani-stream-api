@@ -1,12 +1,14 @@
 <div align="center">
 
-# Ani Stream API
+<img src="./assets/logo.svg" alt="ASA — Ani Stream API" width="760" />
 
-**Fast, type-safe, multi-runtime Anime Metadata, Episode Aggregation & Stream Extraction API.**
+<br />
+
+**ASA (Ani Stream API)** — Fast, type-safe, multi-runtime Anime Metadata, Episode Aggregation & Stream Extraction API.
 
 Built with **Hono**, **@hono/zod-openapi**, **TypeScript**, and **Node.js 22**.
 
-[![Version](https://img.shields.io/badge/version-3.0.0-7c5cff?style=flat-square)](https://github.com/kacalayar/ani-stream-api)
+[![Version](https://img.shields.io/badge/version-3.0.0-ff3b6b?style=flat-square)](https://github.com/kacalayar/ani-stream-api)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Hono](https://img.shields.io/badge/Hono-4.6-e36002?style=flat-square&logo=hono&logoColor=white)](https://hono.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
@@ -37,7 +39,7 @@ Built with **Hono**, **@hono/zod-openapi**, **TypeScript**, and **Node.js 22**.
 
 ```mermaid
 flowchart LR
-    Client["Client / Player"] --> App["Hono + Zod OpenAPI<br/>CORS · Rate Limit · /docs"]
+    Client["Client / Player"] --> App["ASA (Hono + Zod OpenAPI)<br/>CORS · Rate Limit · /docs"]
     App --> Cache["SmartCache<br/>In-Memory / Upstash Redis"]
     App --> Meta["AniList + AniZip<br/>Metadata & ID Mapper"]
     App --> Strategy["Episode Strategy<br/>15 Parallel Providers"]
@@ -200,6 +202,7 @@ username:password:host:port
 ## Project Structure
 
 ```text
+├── assets/logo.svg           # ASA SVG hero logo
 ├── api/index.ts              # Vercel serverless handler
 ├── src/
 │   ├── app.ts                # Hono + OpenAPI routes, CORS, rate limiting, Scalar UI

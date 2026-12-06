@@ -23,19 +23,21 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ani Stream API v${API_VERSION}</title>
+  <title>ASA — Ani Stream API v${API_VERSION}</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #090b10;
-      --surface: rgba(17, 21, 31, 0.78);
-      --surface-solid: #11151f;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.16);
-      --text: #eef2f8;
-      --muted: #94a0b8;
-      --accent: #7c5cff;
-      --accent-soft: rgba(124, 92, 255, 0.14);
+      --bg: #0c0a12;
+      --surface: rgba(23, 17, 34, 0.82);
+      --surface-solid: #171122;
+      --border: rgba(253, 164, 175, 0.14);
+      --border-hover: rgba(255, 59, 107, 0.42);
+      --text: #fff5f7;
+      --muted: #a89bb9;
+      --accent: #ff3b6b;
+      --accent-2: #fbbf24;
+      --sakura: #fda4af;
+      --accent-soft: rgba(255, 59, 107, 0.14);
       --green: #34d399;
     }
     * { box-sizing: border-box; }
@@ -43,15 +45,56 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
       margin: 0;
       min-height: 100vh;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background:
-        radial-gradient(800px 420px at 50% -10%, rgba(124, 92, 255, 0.16), transparent 70%),
-        var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(760px 380px at 15% -5%, rgba(255, 59, 107, 0.20), transparent 68%),
+        radial-gradient(620px 340px at 90% 8%, rgba(251, 191, 36, 0.11), transparent 65%),
+        radial-gradient(rgba(253, 164, 175, 0.065) 1px, transparent 1px);
+      background-size: auto, auto, 18px 18px;
       color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 780px; margin: 0 auto; padding: 64px 20px 48px; }
-    .top-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+    .sakura-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .petal {
+      position: absolute;
+      width: 14px;
+      height: 10px;
+      border-radius: 70% 30% 70% 30%;
+      background: linear-gradient(135deg, #fda4af, #ff3b6b);
+      opacity: 0.22;
+      animation: drift 14s linear infinite;
+    }
+    .petal:nth-child(1) { left: 10%; top: -10%; animation-duration: 15s; animation-delay: 0s; }
+    .petal:nth-child(2) { left: 28%; top: -12%; width: 11px; height: 8px; animation-duration: 18s; animation-delay: -4s; }
+    .petal:nth-child(3) { left: 52%; top: -8%;  width: 16px; height: 11px; animation-duration: 16s; animation-delay: -8s; }
+    .petal:nth-child(4) { left: 74%; top: -14%; width: 12px; height: 9px; animation-duration: 19s; animation-delay: -2s; }
+    .petal:nth-child(5) { left: 89%; top: -10%; width: 15px; height: 10px; animation-duration: 17s; animation-delay: -11s; }
+    @keyframes drift {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+      12%  { opacity: 0.28; }
+      85%  { opacity: 0.22; }
+      100% { transform: translate3d(-90px, 112vh, 0) rotate(260deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .petal { animation: none; display: none; }
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 56px 20px 48px;
+    }
+    .top-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 22px; }
     .badge {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 11px; border-radius: 999px;
@@ -60,45 +103,124 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
       transition: border-color .15s, color .15s;
     }
     a.badge:hover { border-color: var(--border-hover); color: var(--text); }
-    .badge.version { background: var(--accent-soft); border-color: rgba(124, 92, 255, 0.28); color: #c4b5fd; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(52, 211, 153, 0.6); }
-    h1 { font-size: clamp(2rem, 4vw, 2.5rem); margin: 0 0 10px; letter-spacing: -0.03em; font-weight: 700; }
-    p.lead { color: var(--muted); margin: 0 0 28px; font-size: 1rem; max-width: 60ch; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+    .badge.version {
+      background: var(--accent-soft);
+      border-color: rgba(255, 59, 107, 0.36);
+      color: var(--sakura);
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+    .crest {
+      flex: 0 0 68px;
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: #151020;
+      border: 1.5px solid rgba(255, 59, 107, 0.55);
+      box-shadow: 0 0 28px rgba(255, 59, 107, 0.22);
+      display: grid;
+      place-items: center;
+    }
+    .title-group h1 {
+      font-size: clamp(2rem, 4.5vw, 2.7rem);
+      margin: 0;
+      letter-spacing: -0.02em;
+      font-weight: 850;
+      line-height: 1.1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .asa-mark {
+      background: linear-gradient(120deg, #fff5f7 15%, #fda4af 65%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .jp-sub {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--sakura);
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+    p.lead { color: var(--muted); margin: 0 0 26px; font-size: 1rem; max-width: 62ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 9px 16px; border-radius: 10px;
-      text-decoration: none; font-weight: 500; font-size: 13.5px;
+      padding: 9px 17px; border-radius: 10px;
+      text-decoration: none; font-weight: 600; font-size: 13.5px;
       border: 1px solid var(--border); color: var(--text); background: var(--surface);
-      transition: border-color .15s, background .15s, transform .15s;
+      transition: border-color .15s, background .15s, transform .15s, box-shadow .15s;
     }
-    .btn:hover { border-color: var(--border-hover); background: #161b28; transform: translateY(-1px); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { background: #6e4cf5; border-color: #6e4cf5; }
+    .btn:hover { border-color: var(--border-hover); background: #211830; transform: translateY(-1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, #ff3b6b, #e11d48);
+      border-color: #ff3b6b;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(255, 59, 107, 0.28);
+    }
+    .btn.primary:hover {
+      background: linear-gradient(135deg, #ff4d79, #f43f5e);
+      box-shadow: 0 8px 24px rgba(255, 59, 107, 0.38);
+    }
     .card {
+      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
       margin-bottom: 16px;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
     }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .card h2 { margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .count { font-size: 12px; color: var(--muted); }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), transparent 85%);
+      opacity: 0.7;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .card h2 {
+      margin: 0; font-size: 12.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--sakura);
+    }
+    .card h2 .jp { color: var(--muted); font-weight: 500; margin-left: 6px; letter-spacing: 0.06em; }
+    .count {
+      font-size: 11.5px; color: var(--muted);
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 59, 107, 0.10); border: 1px solid rgba(255, 59, 107, 0.22);
+    }
     .endpoints { display: grid; gap: 8px; }
     .ep {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 10px 12px; background: rgba(9, 11, 16, 0.65);
+      padding: 10px 12px; background: rgba(12, 10, 18, 0.72);
       border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+      transition: border-color .15s;
     }
+    .ep:hover { border-color: var(--border-hover); }
     .ep span { color: var(--muted); font-size: 12.5px; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: #dbeafe; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: #ffe4e6; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag {
       font-size: 12px; padding: 3px 9px; border-radius: 7px;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); color: #cbd5e1;
+      background: rgba(255, 59, 107, 0.07);
+      border: 1px solid rgba(253, 164, 175, 0.18);
+      color: #f8e9ee;
     }
     footer {
       margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border);
@@ -106,10 +228,18 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
       font-size: 12.5px; color: var(--muted);
     }
     footer a { color: var(--muted); text-decoration: none; }
-    footer a:hover { color: var(--text); }
+    footer a:hover { color: var(--sakura); }
   </style>
 </head>
 <body>
+  <div class="sakura-layer" aria-hidden="true">
+    <span class="petal"></span>
+    <span class="petal"></span>
+    <span class="petal"></span>
+    <span class="petal"></span>
+    <span class="petal"></span>
+  </div>
+
   <main class="wrap">
     <div class="top-badges">
       <span class="badge version">v${API_VERSION} · TypeScript + Hono</span>
@@ -121,8 +251,28 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
       <a class="badge" href="${GITHUB_REPO}/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
     </div>
 
-    <h1>Ani Stream API</h1>
-    <p class="lead">Fast, type-safe anime metadata, episode aggregation, and stream extraction API with built-in proxy rotation and OpenAPI documentation.</p>
+    <div class="hero">
+      <div class="crest" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff3b6b" />
+              <stop offset="100%" stop-color="#fbbf24" />
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="30" r="18" fill="#ff3b6b" fill-opacity="0.18" />
+          <path d="M12 18 Q32 12 52 18" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M16 52 L32 16 L48 52" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M28 32 L40 38.5 L28 45 Z" fill="#fff5f7" />
+        </svg>
+      </div>
+      <div class="title-group">
+        <h1><span class="asa-mark">ASA</span> <span>Ani Stream API</span></h1>
+        <div class="jp-sub">アニメストリーム API · MULTI-RUNTIME</div>
+      </div>
+    </div>
+
+    <p class="lead">Fast, type-safe anime metadata, episode aggregation, and stream extraction API with built-in proxy rotation and interactive OpenAPI documentation.</p>
 
     <div class="actions">
       <a class="btn primary" href="/docs">Interactive Docs</a>
@@ -133,7 +283,7 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
 
     <div class="card">
       <div class="card-head">
-        <h2>Endpoints</h2>
+        <h2>Endpoints <span class="jp">// エンドポイント</span></h2>
         <span class="count">REST · JSON</span>
       </div>
       <div class="endpoints">
@@ -141,20 +291,21 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
         <div class="ep"><code>GET /episodes/:anilistId</code><span>All provider episodes</span></div>
         <div class="ep"><code>GET /episodes/:provider/:anilistId</code><span>Filtered provider episodes</span></div>
         <div class="ep"><code>GET /watch/:provider/:anilistId/:audio/:provider-:ep</code><span>Streams &amp; subtitles</span></div>
+        <div class="ep"><code>GET /stream/animesalt/:slug/:audio</code><span>AnimeSalt HLS proxy</span></div>
       </div>
     </div>
 
     <div class="grid">
       <div class="card">
         <div class="card-head">
-          <h2>Providers</h2>
+          <h2>Providers <span class="jp">// プロバイダー</span></h2>
           <span class="count">${providers.length} active</span>
         </div>
         <div class="tags">${providers.map((p) => `<span class="tag">${p}</span>`).join("")}</div>
       </div>
       <div class="card">
         <div class="card-head">
-          <h2>Extractors</h2>
+          <h2>Extractors <span class="jp">// エクストラクター</span></h2>
           <span class="count">${extractors.length} active</span>
         </div>
         <div class="tags">${extractors.map((e) => `<span class="tag">${e}</span>`).join("")}</div>
@@ -162,7 +313,7 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
     </div>
 
     <footer>
-      <span>Built by <a href="https://github.com/kacalayar" target="_blank" rel="noreferrer">kacalayar</a></span>
+      <span>Built by <a href="https://github.com/kacalayar" target="_blank" rel="noreferrer">kacalayar</a> · ASA</span>
       <span><a href="/docs">Docs</a> · <a href="/health">Health</a> · <a href="${GITHUB_REPO}" target="_blank" rel="noreferrer">GitHub</a></span>
     </footer>
   </main>
