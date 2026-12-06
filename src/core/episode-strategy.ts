@@ -13,6 +13,7 @@ import { getEpisodes as animeonsenEpisodes } from "../providers/animeonsen.js";
 import { getEpisodes as anipmEpisodes } from "../providers/anipm.js";
 import { getEpisodes as animeheavenEpisodes } from "../providers/animeheaven.js";
 import { getEpisodes as mmaniEpisodes } from "../providers/mmani.js";
+import { getEpisodes as animesaltEpisodes } from "../providers/animesalt.js";
 import type { AnimeMedia } from "./anilist.js";
 
 const bgRunning = new Set<string>();
@@ -101,6 +102,7 @@ const PROVIDER_ALIASES: Record<string, string> = {
   anipm: "anipm",
   animeheaven: "animeheaven",
   mmani: "mmani",
+  animesalt: "animesalt",
 };
 
 export function resolveProviders(rawNames: string[]) {
@@ -140,6 +142,7 @@ function providerFns(
     anipm: () => withCache(`epv:match3:anipm:${anilistId}`, status, () => anipmEpisodes(anilistId, ctx)),
     animeheaven: () => withCache(`epv:match1:animeheaven:${anilistId}`, status, () => animeheavenEpisodes(anilistId, ctx)),
     mmani: () => withCache(`epv:match1:mmani:${anilistId}`, status, () => mmaniEpisodes(anilistId, ctx)),
+    animesalt: () => withCache(`epv:match4:animesalt:${anilistId}`, status, () => animesaltEpisodes(anilistId, ctx)),
   };
 }
 

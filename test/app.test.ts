@@ -7,6 +7,15 @@ import { createApp } from "../src/app.js";
 import { findVideoExtractor, listVideoExtractors } from "../src/extractors/index.js";
 import { getMegaPlaySigningKey } from "../src/extractors/megaplay.js";
 import { listProviderNames } from "../src/providers/registry.js";
+import {
+  parseSearchResults,
+  parseSeasonOptions,
+  parseEpisodeLinks,
+  parseServerFrames,
+  parseEmbedLanguages,
+  parseHlsAudioTracks,
+  isTransportStream,
+} from "../src/providers/animesalt.js";
 
 describe("ProxyPool", () => {
   it("normalizes socks5:// to socks5h://, host:port:user:pass, and masks credentials", () => {
@@ -63,8 +72,10 @@ describe("MemoryCache", () => {
 });
 
 describe("Extractors & Providers Registry", () => {
-  it("registers all 14 providers and 8 extractors", () => {
-    assert.equal(listProviderNames().length, 14);
+  it("registers all 15 providers and 8 extractors", () => {
+    const providers = listProviderNames();
+    assert.equal(providers.length, 15);
+    assert.ok(providers.includes("animesalt"));
     assert.equal(listVideoExtractors().length, 8);
     assert.equal(findVideoExtractor("https://voe.sx/e/abc123")?.name, "voe");
     assert.equal(findVideoExtractor("https://nova.upn.one/#xyz")?.name, "nova");
@@ -105,7 +116,7 @@ describe("Hono App", () => {
     };
     assert.equal(body.ok, true);
     assert.equal(body.version, "3.0.0");
-    assert.equal(body.providersCount, 14);
+    assert.equal(body.providersCount, 15);
     assert.equal(body.extractorsCount, 8);
 
     const home = await app.request("/");
@@ -127,6 +138,70 @@ describe("Hono App", () => {
 
     const badWatch = await app.request("/watch/unknown/16498/sub/unknown-1");
     assert.equal(badWatch.status, 404);
+
+    const badAnimeSaltWatch = await app.request("/watch/animesalt/16498/sub/invalid_slug!");
+    assert.equal(badAnimeSaltWatch.status, 400);
+
+    const optionsStream = await app.request("/stream/animesalt/naruto-1x1/sub", {
+      method: "OPTIONS",
+    });
+    assert.equal(optionsStream.status, 204);
+  });
+
+  it("parses AnimeSalt HTML, embed languages, and HLS audio tracks", () => {
+    const searchHtml = `<article><a href="/series/frieren-beyond-journeys-end/"><h3>Frieren: Beyond Journey's End</h3></a></article>`;
+    const results = parseSearchResults(searchHtml);
+    assert.deepEqual(results, [
+      { slug: "frieren-beyond-journeys-end", title: "Frieren: Beyond Journey's End" },
+    ]);
+
+    const seasonsHtml = `<a class="season-btn" data-season="1" data-post="42">Season 1 (28)</a>`;
+    assert.deepEqual(parseSeasonOptions(seasonsHtml), [
+      { season: 1, post: "42", label: "Season 1 (28)", count: 28 },
+    ]);
+
+    const epHtml = `<article><img data-src="https://img.example/ep1.jpg"><h2 class="entry-title">The Journey's End</h2><a href="/episode/frieren-1x1/">Watch</a></article>`;
+    const eps = parseEpisodeLinks(epHtml);
+    assert.equal(eps.length, 1);
+    assert.equal(eps[0].slug, "frieren-1x1");
+    assert.equal(eps[0].season, 1);
+    assert.equal(eps[0].sourceNumber, 1);
+    assert.equal(eps[0].title, "The Journey's End");
+
+    const encoded = Buffer.from(
+      JSON.stringify([
+        { language: "Japanese", link: "https://embed.example/jp" },
+        { language: "English", link: "https://embed.example/en" },
+      ])
+    ).toString("base64");
+    const embedUrl = `https://player.example/e/123?data=${encodeURIComponent(encoded)}`;
+    assert.equal(parseEmbedLanguages(embedUrl).length, 2);
+
+    const framesHtml = `
+      <div class="server-btn" onclick="changeServer(0)"><div class="server-info">Ravok</div></div>
+      <div id="options-0"><iframe data-src="${embedUrl}"></iframe></div>
+    `;
+    const frames = parseServerFrames(framesHtml);
+    assert.equal(frames.length, 1);
+    assert.equal(frames[0].server, "Ravok");
+    assert.equal(frames[0].languages.length, 2);
+
+    const manifest = [
+      "#EXTM3U",
+      '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Japanese",LANGUAGE="ja",URI="audio_ja.m3u8"',
+      '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="English",LANGUAGE="en",URI="audio_en.m3u8"',
+    ].join("\n");
+    const tracks = parseHlsAudioTracks(manifest, "https://cdn.example/master.m3u8");
+    assert.equal(tracks.length, 2);
+    assert.equal(tracks[0].language, "ja");
+    assert.equal(tracks[1].url, "https://cdn.example/audio_en.m3u8");
+
+    const tsBuf = new Uint8Array(188 * 3);
+    tsBuf[0] = 0x47;
+    tsBuf[188] = 0x47;
+    tsBuf[376] = 0x47;
+    assert.equal(isTransportStream(tsBuf), true);
+    assert.equal(isTransportStream(new Uint8Array(10)), false);
   });
 
   it("enforces rate limiting on /episodes/*", async () => {

@@ -8,6 +8,7 @@ export interface ProviderDefinition {
   name: string;
   signedStream?: boolean;
   allowDecimalEpisode?: boolean;
+  allowSlugEpisode?: boolean;
   rewriteWatchPath?: (id: string, audio: string, ep: string) => string;
   load: () => Promise<ProviderModule>;
 }
@@ -49,6 +50,12 @@ export const PROVIDERS: Record<string, ProviderDefinition> = {
     signedStream: true,
     allowDecimalEpisode: true,
     load: () => import("./pahenime.js") as Promise<ProviderModule>,
+  },
+  animesalt: {
+    name: "animesalt",
+    signedStream: true,
+    allowSlugEpisode: true,
+    load: () => import("./animesalt.js") as Promise<ProviderModule>,
   },
   kaa: {
     name: "kaa",

@@ -72,6 +72,7 @@ function hasCurrentProviders(data: Record<string, unknown> | null | undefined): 
       Object.prototype.hasOwnProperty.call(data, "animeheaven") &&
       Object.prototype.hasOwnProperty.call(data, "mmani") &&
       Object.prototype.hasOwnProperty.call(data, "pahenime") &&
+      Object.prototype.hasOwnProperty.call(data, "animesalt") &&
       Object.prototype.hasOwnProperty.call(data, "anihq")
   );
 }
@@ -105,6 +106,7 @@ async function clearProviderCache(anilistId: number | string, media: AnimeMedia 
     "anizone",
     "aniwaves",
     "pahenime",
+    "animesalt",
     "animeonsen",
     "anipm",
   ]) {
@@ -114,6 +116,7 @@ async function clearProviderCache(anilistId: number | string, media: AnimeMedia 
     }
     await delAsync(`epv:match2:${p}:${anilistId}`);
   }
+  await delAsync(`epv:match4:animesalt:${anilistId}`);
   await delAsync(`np:anihq:v1:${anilistId}`);
   if (media?.idMal) {
     await delAsync(`jm:${media.idMal}`);

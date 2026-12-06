@@ -334,7 +334,7 @@ export function createApp(customConfig?: AppConfig) {
     "*",
     cors({
       origin: config.corsOrigins.includes("*") ? "*" : config.corsOrigins,
-      allowMethods: ["GET", "OPTIONS"],
+      allowMethods: ["GET", "HEAD", "OPTIONS"],
       allowHeaders: ["*"],
     })
   );
@@ -451,17 +451,25 @@ export function createApp(customConfig?: AppConfig) {
     return mod.default.fetch(rewriteRequest(c.req.raw, `/stream/${id}/${audio}/${ep}`));
   });
 
+  app.on(["GET", "HEAD", "OPTIONS"], "/stream/animesalt/:slug/:audio", async (c) => {
+    const mod = await PROVIDERS.animesalt.load();
+    return mod.default.fetch(c.req.raw);
+  });
+
   app.openapi(WatchRoute, async (c) => {
     const { provider, anilistId, audio, epSpec } = c.req.valid("param");
     const def = PROVIDERS[provider];
     if (!def) return c.json({ error: `Unknown provider: ${provider}` }, 404);
 
-    const epPattern = def.allowDecimalEpisode
-      ? new RegExp(`^${provider}-(\\d+(?:\\.\\d+)?)$`)
-      : new RegExp(`^${provider}-(\\d+)$`);
+    const epPattern = def.allowSlugEpisode
+      ? new RegExp(`^${provider}-([a-z0-9-]+)$`, "i")
+      : def.allowDecimalEpisode
+        ? new RegExp(`^${provider}-(\\d+(?:\\.\\d+)?)$`)
+        : new RegExp(`^${provider}-(\\d+)$`);
     const epMatch = epSpec.match(epPattern);
     if (!epMatch) {
-      return c.json({ error: `Invalid episode format, expected ${provider}-<number>` }, 400);
+      const expected = def.allowSlugEpisode ? `${provider}-<slug>` : `${provider}-<number>`;
+      return c.json({ error: `Invalid episode format, expected ${expected}` }, 400);
     }
 
     const ep = epMatch[1];
