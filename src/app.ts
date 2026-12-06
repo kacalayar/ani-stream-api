@@ -260,10 +260,11 @@ const LANDING_HTML = (providers: string[], extractors: string[]) => `<!doctype h
               <stop offset="100%" stop-color="#fbbf24" />
             </linearGradient>
           </defs>
-          <circle cx="32" cy="30" r="18" fill="#ff3b6b" fill-opacity="0.18" />
-          <path d="M12 18 Q32 12 52 18" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round" />
-          <path d="M16 52 L32 16 L48 52" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M28 32 L40 38.5 L28 45 Z" fill="#fff5f7" />
+          <polygon points="32,6 56,32 32,58 8,32" fill="#ff3b6b" fill-opacity="0.12" stroke="#ff3b6b" stroke-opacity="0.3" stroke-width="1" />
+          <polygon points="32,12 14,50 22,50 32,27" fill="url(#g)" />
+          <polygon points="32,12 50,50 42,50 32,27" fill="url(#g)" opacity="0.88" />
+          <polygon points="28,34 39,40.5 28,47" fill="#fff5f7" />
+          <path d="M13 11 L14.2 14.8 L18 16 L14.2 17.2 L13 21 L11.8 17.2 L8 16 L11.8 14.8 Z" fill="#fbbf24" />
         </svg>
       </div>
       <div class="title-group">
@@ -325,15 +326,48 @@ const SCALAR_DOCS_HTML = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ani Stream API — Interactive Docs</title>
+  <title>ASA — Ani Stream API Docs</title>
 </head>
 <body>
   <script id="api-reference" data-url="/doc"></script>
   <script>
     document.getElementById("api-reference").dataset.configuration = JSON.stringify({
-      theme: "kepler",
+      theme: "default",
       darkMode: true,
-      layout: "modern"
+      layout: "modern",
+      metaData: {
+        title: "ASA — Ani Stream API"
+      },
+      customCss: \`
+        .dark-mode, :root {
+          --scalar-background-1: #0c0a12;
+          --scalar-background-2: #151020;
+          --scalar-background-3: #1f172e;
+          --scalar-background-accent: rgba(255, 59, 107, 0.14);
+          --scalar-color-1: #fff5f7;
+          --scalar-color-2: #cbbdd8;
+          --scalar-color-3: #9a8baf;
+          --scalar-color-accent: #ff3b6b;
+          --scalar-border-color: rgba(253, 164, 175, 0.15);
+          --scalar-button-1: #ff3b6b;
+          --scalar-button-1-hover: #f43f5e;
+          --scalar-button-1-color: #ffffff;
+          --scalar-sidebar-background-1: #0f0b17;
+          --scalar-sidebar-color-1: #fff5f7;
+          --scalar-sidebar-color-2: #b9aac9;
+          --scalar-sidebar-color-active: #fda4af;
+          --scalar-sidebar-item-hover-background: rgba(255, 59, 107, 0.09);
+          --scalar-sidebar-item-active-background: rgba(255, 59, 107, 0.16);
+          --scalar-sidebar-border-color: rgba(253, 164, 175, 0.14);
+          --scalar-sidebar-search-background: #171122;
+          --scalar-sidebar-search-border-color: rgba(253, 164, 175, 0.22);
+        }
+        body {
+          background-color: #0c0a12;
+          background-image: radial-gradient(rgba(253, 164, 175, 0.05) 1px, transparent 1px);
+          background-size: 18px 18px;
+        }
+      \`
     });
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.25.0"></script>
@@ -441,6 +475,8 @@ const WatchRoute = createRoute({
   path: "/watch/{provider}/{anilistId}/{audio}/{epSpec}",
   tags: ["Watch"],
   summary: "Resolve stream URLs for a provider episode",
+  description:
+    "Resolves playable HLS/MP4/DASH or embed streams for a given provider episode. Use `<provider>-<number>` for standard providers (or `<provider>-<slug>` for `animesalt`).",
   request: {
     params: z.object({
       provider: z.string().openapi({ example: "anikoto" }),
@@ -455,6 +491,33 @@ const WatchRoute = createRoute({
       content: {
         "application/json": {
           schema: z.any(),
+        },
+      },
+    },
+  },
+});
+
+const AnimeSaltStreamRoute = createRoute({
+  method: "get",
+  path: "/stream/animesalt/{slug}/{audio}",
+  tags: ["Stream"],
+  summary: "Proxy AnimeSalt Ravok HLS manifest & media segments",
+  request: {
+    params: z.object({
+      slug: z.string().openapi({ example: "attack-on-titan-1x1" }),
+      audio: z.enum(["sub", "dub"]).openapi({ example: "sub" }),
+    }),
+    query: z.object({
+      lang: z.string().optional().openapi({ example: "ja" }),
+      resource: z.string().optional().openapi({ description: "Base64url-encoded upstream segment or playlist URL" }),
+    }),
+  },
+  responses: {
+    200: {
+      description: "Rewritten HLS manifest or media segment",
+      content: {
+        "application/vnd.apple.mpegurl": {
+          schema: z.string(),
         },
       },
     },
@@ -602,7 +665,12 @@ export function createApp(customConfig?: AppConfig) {
     return mod.default.fetch(rewriteRequest(c.req.raw, `/stream/${id}/${audio}/${ep}`));
   });
 
-  app.on(["GET", "HEAD", "OPTIONS"], "/stream/animesalt/:slug/:audio", async (c) => {
+  app.openapi(AnimeSaltStreamRoute, async (c) => {
+    const mod = await PROVIDERS.animesalt.load();
+    return (await mod.default.fetch(c.req.raw)) as any;
+  });
+
+  app.on(["HEAD", "OPTIONS"], "/stream/animesalt/:slug/:audio", async (c) => {
     const mod = await PROVIDERS.animesalt.load();
     return mod.default.fetch(c.req.raw);
   });
@@ -649,9 +717,10 @@ export function createApp(customConfig?: AppConfig) {
   app.doc("/doc", {
     openapi: "3.1.0",
     info: {
-      title: "Ani Stream API",
+      title: "ASA — Ani Stream API",
       version: API_VERSION,
-      description: "Multi-runtime anime metadata, episodes, and stream resolution API.",
+      description:
+        "Fast, type-safe, multi-runtime anime metadata, episode aggregation (15 providers), and stream extraction (8 extractors) API.",
     },
   });
 
